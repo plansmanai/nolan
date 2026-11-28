@@ -33,15 +33,18 @@
     var imgs = hero.querySelectorAll('.hero-img');
     var caps = hero.querySelectorAll('.hero-caption [data-cap]');
     var idx = hero.querySelector('.hero-index');
+    var view = hero.querySelector('[data-href]');  // "View project" follows the slide on show
+    function link(i) { if (view) view.setAttribute('href', JSON.parse(view.getAttribute('data-href'))[i] || view.getAttribute('href')); }
     var n = imgs.length;
     function show(i) {
       imgs.forEach(function (im, k) { im.style.opacity = k === i ? 1 : 0; });
       caps.forEach(function (c) { var d = JSON.parse(c.getAttribute('data-cap')); c.textContent = d[i] || ''; });
+      link(i);
       if (idx) idx.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     }
     if (hasGsap && !reduce && n > 1) {
       var tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: '+=' + (n * 90) + '%', pin: true, scrub: 0.6, anticipatePin: 1,
-        onUpdate: function (st) { var i = Math.min(n - 1, Math.floor(st.progress * n)); if (i !== hero._i) { hero._i = i; caps.forEach(function (c) { var d = JSON.parse(c.getAttribute('data-cap')); c.textContent = d[i] || ''; }); if (idx) idx.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'); } } } });
+        onUpdate: function (st) { var i = Math.min(n - 1, Math.floor(st.progress * n)); if (i !== hero._i) { hero._i = i; link(i); caps.forEach(function (c) { var d = JSON.parse(c.getAttribute('data-cap')); c.textContent = d[i] || ''; }); if (idx) idx.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'); } } } });
       imgs.forEach(function (im, k) {
         gsap.set(im, { opacity: k === 0 ? 1 : 0, scale: 1.06 });
         tl.to(im, { scale: 1, duration: 1, ease: 'none' }, k);

@@ -102,6 +102,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero-caption { display: grid; grid-auto-flow: column; gap: .6rem; color: rgba(255,255,255,.8); }
 .hero-caption .cap { min-width: 10ch; }
 .hero-index { font-variant-numeric: tabular-nums; color: rgba(255,255,255,.6); }
+.hero-view { color: #fff; margin-top: .5rem; font-size: .85rem; letter-spacing: .06em; }
 .scroll-cue { position: absolute; left: 50%; bottom: 1rem; width: 1px; height: 44px; background: rgba(255,255,255,.5); transform-origin: top; animation: cue 2.2s var(--ease) infinite; }
 @keyframes cue { 0% { transform: translateX(-50%) scaleY(0); } 50% { transform: translateX(-50%) scaleY(1); } 100% { transform: translateX(-50%) scaleY(0); transform-origin: bottom; } }
 @media (max-width: 899px) { .scroll-cue { display: none; } }
