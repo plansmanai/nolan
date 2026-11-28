@@ -52,14 +52,22 @@ body { font-family: var(--serif); font-size: 1.125rem; line-height: 1.55; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--oxide); }
 .consent input { accent-color: var(--oxide); }
 
-/* Header: chalk bar with the wordmark; the same on every page and at every scroll position */
+/* Header: chalk bar with the wordmark; clear over a landing photograph until the page scrolls */
 .site-header {
   mix-blend-mode: normal; color: var(--fg); background: var(--bg); border-bottom: 1px solid var(--rule);
   padding-top: .8rem; padding-bottom: .8rem;
   transition: padding .4s var(--ease), background .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease);
 }
 .site-header.compact { padding-top: .8rem; padding-bottom: .8rem; }
-.hero-shade { background: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.12) 42%, rgba(0,0,0,0) 70%); }
+/* Over a landing photograph there is no bar: the reversed mark (chalk, ola in oxide) sits on the picture, and the
+   chalk bar comes in once the page scrolls. Same size and same oxide line in both states. */
+body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header:not(.compact) {
+  background: transparent; color: var(--chalk); border-bottom-color: transparent;
+}
+.hero-shade, .project-hero .hero-shade {
+  background: linear-gradient(to bottom, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 24%),
+              linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.12) 42%, rgba(0,0,0,0) 70%);
+}
 
 /* Wordmark: nolan with ola in oxide, a hairline, ARCHITECTURE set to the same width.
    Only the A has no crossbar (drawn as two strokes); every other letter is the complete letter. */
