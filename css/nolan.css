@@ -105,11 +105,11 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 .ola-line { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; margin: 1rem 0 1.25rem; }
 .link { justify-self: start; }
 
-/* Header: the hairline under "nolan" runs on across the bar to the right gutter (the board's extended logo) */
+/* Header: the hairline under "nolan" runs on across the bar and off the right edge of the page (the board's extended logo) */
 .site-header .wordmark.nolan .wm-name { padding-bottom: 0; border-bottom-color: transparent; }
 .site-header .wordmark.nolan .wm-t { padding-bottom: .16em; }
 .site-header .wordmark.nolan .wm-name::after {
-  content: ""; display: block; position: absolute; left: var(--gutter); right: var(--gutter-r); height: 1px; background: var(--oxide);
+  content: ""; display: block; position: absolute; left: var(--gutter); right: 0; height: 1px; background: var(--oxide);
 }
 
 /* The drawn name: x-height is 1em of the wordmark, strokes .08em */
