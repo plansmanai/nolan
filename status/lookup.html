@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Status - Plansman Inc</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; background: transparent; }
+.ps-wrap { max-width: 800px; margin: 0 auto; padding: 24px; }
+.ps-sub { text-align: center; color: #2c5f8a; font-size: 17px; margin-bottom: 28px; }
+.ps-srch { display: flex; gap: 10px; margin-bottom: 28px; }
+.ps-srch input {
+  flex: 1; padding: 14px 16px; font-size: 18px;
+  border: 2px solid #ddd; border-radius: 8px; outline: none; font-family: inherit;
+}
+.ps-srch input:focus { border-color: #2c5f8a; }
+.ps-srch input { min-width: 0; }
+@media (max-width: 480px) { .ps-wrap { padding: 16px; } .ps-srch button { padding: 14px 16px; } }
+.ps-srch button {
+  padding: 14px 28px; font-size: 17px; font-weight: 600;
+  background: #2c5f8a; color: #fff; border: none; border-radius: 8px;
+  cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.ps-srch button:hover { background: #1e4263; }
+.ps-srch button:disabled { background: #999; cursor: not-allowed; }
+.ps-err { text-align: center; color: #c0392b; padding: 24px; font-size: 17px; }
+.ps-card {
+  background: #fff; border: 1px solid #e0e0e0; border-radius: 14px;
+  padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.ps-card-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+}
+.ps-addr { font-size: 20px; font-weight: 700; color: #1a1a2e; margin-bottom: 14px; }
+
+/* ── Flat sections: PHASE / LATEST / DOCUMENTS, split by divider lines.
+   Blue = the file-button blue (#2c5f8a) per Lance's markup. ── */
+.ps-sec-label { font-size: 15px; font-weight: 700; color: #1a1a2e; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+.ps-sec-div { border-top: 1px solid #d9e2ec; margin-top: 20px; padding-top: 16px; }
+.ps-phase-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.ps-badge {
+  display: inline-block; padding: 6px 18px; border-radius: 20px;
+  font-size: 16px; font-weight: 700; letter-spacing: 0.3px;
+}
+.ps-due-chip {
+  display: inline-block; padding: 7px 16px; border-radius: 20px;
+  font-size: 15px; font-weight: 500; line-height: 1.35;
+}
+.ps-due-chip strong { font-weight: 700; }
+.ps-phase-desc-bar { margin: 12px 0 14px; }
+.ps-latest-item {
+  display: flex; gap: 12px; align-items: baseline; margin: 8px 0;
+  background: #f0f4f8; border: 1px solid #d0d8e0; border-radius: 8px;
+  padding: 10px 14px;
+}
+.ps-latest-date { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: #2c5f8a; }
+.ps-latest-msg { font-size: 15px; color: #2c5f8a; font-weight: 500; line-height: 1.5; }
+.ps-status-row { font-size: 15px; color: #555; margin-bottom: 6px; }
+.ps-status-row strong { color: #333; }
+.ps-notes {
+  font-size: 15px; color: #555; line-height: 1.6;
+  padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 16px;
+  white-space: pre-line;
+}
+.ps-timeline { display: flex; align-items: flex-start; position: relative; margin: 4px 2px 2px; }
+.ps-step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+.ps-dot {
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ddd;
+  background: #fff; z-index: 1; position: relative;
+}
+.ps-step.done .ps-dot { background: #4a90c4; border-color: #4a90c4; }
+.ps-step.active .ps-dot {
+  background: #2c5f8a; border-color: #2c5f8a;
+  box-shadow: 0 0 0 5px rgba(44,95,138,0.2);
+  width: 20px; height: 20px;
+}
+.ps-step.complete-phase .ps-dot { background: #27763a; border-color: #27763a; }
+.ps-step.complete-phase.active .ps-dot {
+  box-shadow: 0 0 0 5px rgba(39,118,58,0.2);
+}
+.ps-step-label {
+  font-size: 10px; color: #bbb; margin-top: 8px; text-align: center;
+  line-height: 1.2; max-width: 65px;
+}
+.ps-step.done .ps-step-label { color: #888; }
+.ps-step.active .ps-step-label { color: #2c5f8a; font-weight: 700; font-size: 11px; }
+.ps-step.complete-phase.active .ps-step-label { color: #27763a; }
+.ps-connector {
+  position: absolute; top: 7px; left: 50%; width: 100%; height: 3px;
+  background: #e9ecef; z-index: 0;
+}
+.ps-step.active .ps-connector { top: 9px; }
+.ps-step.done .ps-connector { background: #4a90c4; }
+.ps-step:last-child .ps-connector { display: none; }
+.ps-tooltip {
+  display: none; position: absolute; bottom: calc(100% + 12px); left: 50%;
+  transform: translateX(-50%); background: #1a1a2e; color: #fff;
+  padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4;
+  width: 200px; text-align: center; z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.ps-tooltip::after {
+  content: ""; position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%); border: 6px solid transparent;
+  border-top-color: #1a1a2e;
+}
+.ps-step:hover .ps-tooltip { display: block; }
+.ps-files-hint { font-size: 12px; color: #999; margin: -4px 0 10px; }
+.ps-file-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps-file-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; background: #f0f4f8; border: 1px solid #d0d8e0;
+  border-radius: 8px; font-size: 13px; font-weight: 600; color: #2c5f8a;
+  cursor: pointer; text-decoration: none; font-family: inherit;
+  transition: background 0.2s;
+}
+.ps-file-btn:hover { background: #e0e8f0; }
+.ps-file-btn svg { width: 16px; height: 16px; fill: #2c5f8a; }
+.ps-file-size { font-weight: 400; color: #999; font-size: 11px; }
+.ps-ftr { text-align: center; font-size: 17px; color: #2c5f8a; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="ps-wrap">
+  <p class="ps-sub">Enter your street name to check your project status</p>
+  <form class="ps-srch" id="searchForm">
+    <input type="text" id="ps-input" placeholder="e.g. Trojan, Sunfield, De Anza..." autofocus>
+    <button type="submit" id="searchBtn">Look Up</button>
+  </form>
+  <div id="ps-results"></div>
+  <div class="ps-ftr">Updated automatically &bull; Contact us at projects@plansman.com for questions</div>
+</div>
+
+<script>
+(function() {
+  // P4's database (plansman.ai). The public key only reaches client_status_lookup (P4 db/070), which returns
+  // number, address, phase and when the job entered it: never a note.
+  var SB_URL = "https://pinqkmfhartdpolgdnvj.supabase.co/rest/v1";
+  var SB_KEY = "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV";
+
+  var DISPLAY = ["In Design","Client Review","Const. Docs.","Submitted","Backcheck","Resubmitted","Approved","Construction","Revision","Complete"];
+  var TIPS = [
+    "Your project is being designed and drafted by our team.",
+    "Plans have been sent to you for review and approval.",
+    "Design is approved \u2014 we\u2019re preparing final construction documents.",
+    "Plans have been submitted to the city for review. Most cities take 3\u20134 weeks to complete their review.",
+    "The city has returned comments for us to address.",
+    "Revised plans have been resubmitted to the city. Most cities take 3\u20134 weeks to complete their review.",
+    "Great news \u2014 your plans are approved and the permit is ready!",
+    "Project is under construction with approved plans.",
+    "Post-approval revisions are being processed.",
+    "Project is complete \u2014 all approvals and inspections are finalized."
+  ];
+
+  function phaseToIdx(status) {
+    var map = {
+      "In Design": 0, "Client Review": 1, "Const. Docs": 2,
+      "Submitted": 3, "Plancheck": 3,
+      "Backcheck": 4, "Resubmitted": 5, "Approved": 6,
+      "Construction": 7, "Revision": 8, "Complete": 9
+    };
+    return (status in map) ? map[status] : 0;
+  }
+
+  // Support bookmarkable searches
+  var urlParams = new URLSearchParams(window.location.search);
+  var initStreet = (urlParams.get("street") || "").trim();
+  if (initStreet.length >= 3) {
+    document.getElementById("ps-input").value = initStreet;
+    doSearch(initStreet);
+  }
+
+  document.getElementById("searchForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var s = document.getElementById("ps-input").value.trim();
+    if (s.length < 3) {
+      document.getElementById("ps-results").innerHTML = '<p class="ps-err">Please enter at least 3 characters.</p>';
+      return;
+    }
+    doSearch(s);
+  });
+
+  function doSearch(street) {
+    var btn = document.getElementById("searchBtn");
+    var el = document.getElementById("ps-results");
+    btn.disabled = true;
+    btn.textContent = "Searching...";
+    el.innerHTML = '<p style="text-align:center;color:#888;font-size:16px">Searching...</p>';
+
+    fetch(SB_URL + "/rpc/client_status_lookup", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_street: street })
+    })
+    .then(function(resp) {
+      if (!resp.ok) throw new Error("Search failed (HTTP " + resp.status + ")");
+      return resp.json();
+    })
+    .then(function(data) {
+      btn.disabled = false;
+      btn.textContent = "Look Up";
+      if (!data || !data.length) {
+        el.innerHTML = '<p class="ps-err">No active projects found for that street name.</p>';
+        return;
+      }
+      var h = "";
+      for (var i = 0; i < data.length; i++) {
+        h += psCard({
+          proj_no: data[i].proj_no || "",
+          address: data[i].address || "",
+          status: (data[i].phase || "").trim(),
+          phase_date: fmtDate(data[i].phase_since),
+          due_date: "", notes: "", updates: [], files: []
+        });
+      }
+      el.innerHTML = h;
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.textContent = "Look Up";
+      el.innerHTML = '<p class="ps-err" style="color:#2c5f8a">We could not load project status just now.<br>For the latest on your project, call <a href="tel:+19498006106" style="color:inherit">949.800.6106</a> or email <a href="mailto:projects@plansman.com" style="color:inherit">projects@plansman.com</a>.</p>';
+      console.error("Search error:", err);
+    });
+  }
+
+  // Phase-specific date line, shown right next to the phase bubble
+  // (Lance 2026-07-31: "next milestone" meant nothing \u2014 customers don't
+  // know the milestones). [line text, wants a date]
+  var DUE_LINES = {
+    "In Design":     ["Estimated date when design will be sent to you for review", true],
+    "Client Review": ["Review the plans sent and get back to us with your feedback", false],
+    "Const. Docs":   ["Estimated date when plans will be done", true],
+    "Submitted":     ["Usually about 3 weeks to review, estimated date back is", true],
+    "Plancheck":     ["Usually about 3 weeks to review, estimated date back is", true],
+    "Backcheck":     ["Estimated date when revisions are completed", true],
+    "Resubmitted":   ["Usually about 3 weeks to review, estimated date back is", true],
+    "Revision":      ["Revisions take about 2-3 days, estimate would be", true]
+  };
+
+  function fmtDate(s) {
+    s = (s || "").toString();
+    if (!s) return "";
+    if (s.indexOf("GMT") !== -1 || s.indexOf("T") !== -1) {
+      var d = new Date(s);
+      if (!isNaN(d)) return (d.getMonth()+1) + "/" + d.getDate() + "/" + String(d.getFullYear()).slice(2);
+    }
+    return s;
+  }
+
+  function psCard(p) {
+    var idx = phaseToIdx(p.status);
+    var displayStatus = DISPLAY[idx] || p.status;
+
+    var bc = "#2c5f8a", bg = "#e8f4fd";
+    if (p.status === "Approved" || p.status === "Construction") { bc = "#27763a"; bg = "#e8f8e8"; }
+    if (p.status === "Client Review" || p.status === "Backcheck") { bc = "#b86e00"; bg = "#fff3e0"; }
+
+    var h = '<div class="ps-card">';
+    h += '<div class="ps-addr">' + (p.proj_no ? '(' + psEsc(p.proj_no) + ') ' : '') + psEsc(p.address) + '</div>';
+
+    // \u2500\u2500 PHASE section: label, badge + date on one line, meaning below,
+    // then the timeline. Flat \u2014 sections separate by divider lines
+    // (Lance 2026-07-31: "the big bubbles suck").
+    h += '<div class="ps-sec"><div class="ps-sec-label">Phase:</div>';
+    h += '<div class="ps-phase-row">';
+    h += '<span class="ps-badge" style="background:' + bg + ';color:' + bc + ';border:1.5px solid ' + bc + '">' + psEsc(displayStatus) + '</span>';
+    var dl = DUE_LINES[p.status];
+    if (dl) {
+      var due = fmtDate(p.due_date);
+      // Bubble in the PHASE'S color family (Lance's markup: "orange bubble"
+      // next to the Backcheck badge)
+      var chipStyle = 'background:' + bg + ';color:' + bc + ';border:1px solid ' + bc;
+      if (dl[1] && due) {
+        h += '<span class="ps-due-chip" style="' + chipStyle + '">' + dl[0] + ': <strong>' + psEsc(due) + '</strong></span>';
+      } else if (!dl[1]) {
+        h += '<span class="ps-due-chip" style="' + chipStyle + '">' + dl[0] + '</span>';
+      } else if (dl[1] && !due && /^usually/i.test(dl[0])) {
+        // City phases carry NO due date (cleared on submittal — Lance's
+        // rule); show the expectation without a dangling "date back is:"
+        h += '<span class="ps-due-chip" style="' + chipStyle + '">Usually about 3 weeks to review</span>';
+      }
+    }
+    h += '</div>';
+    // What this phase MEANS \u2014 same blue bubble as the LATEST entries, dated
+    // with when the project entered this phase (Lance's markup: "same blue
+    // bubble" + "add date").
+    h += '<div class="ps-latest-item ps-phase-desc-bar">';
+    if (p.phase_date) h += '<span class="ps-latest-date">' + psEsc(p.phase_date) + '</span>';
+    h += '<span class="ps-latest-msg">' + TIPS[idx] + '</span></div>';
+
+    h += '<div class="ps-timeline">';
+    for (var i = 0; i < DISPLAY.length; i++) {
+      var cls = "ps-step";
+      if (i < idx) cls += " done";
+      if (i === idx) cls += " active";
+      if (i === DISPLAY.length - 1) cls += " complete-phase";
+      h += '<div class="' + cls + '">';
+      h += '<div class="ps-connector"></div>';
+      h += '<div class="ps-tooltip">' + TIPS[i] + '</div>';
+      h += '<div class="ps-dot"></div>';
+      h += '<div class="ps-step-label">' + DISPLAY[i] + '</div>';
+      h += '</div>';
+    }
+    h += '</div></div>';
+
+    // ── LATEST section — dated update history, newest first, plain lines.
+    var feed = (p.updates && p.updates.length) ? p.updates
+             : (p.notes ? [{message: p.notes, created_at: p.updated_at}] : []);
+    if (feed.length) {
+      h += '<div class="ps-sec ps-sec-div"><div class="ps-sec-label">What\'s the Latest:</div>';
+      for (var u = 0; u < feed.length && u < 3; u++) {
+        var msg = (feed[u].message || "").replace(/^#{1,3}\s+/gm, "").replace(/\*\*/g, "").trim();
+        var d = fmtDate(feed[u].created_at);
+        h += '<div class="ps-latest-item">';
+        if (d) h += '<span class="ps-latest-date">' + psEsc(d) + '</span>';
+        h += '<span class="ps-latest-msg">' + psEsc(msg) + '</span></div>';
+      }
+      h += '</div>';
+    }
+
+    if (p.files && p.files.length > 0) {
+      h += '<div class="ps-files ps-sec ps-sec-div"><div class="ps-sec-label">Documents:</div>';
+      h += '<div class="ps-files-hint">Click to download the latest documents</div><div class="ps-file-list">';
+      for (var f = 0; f < p.files.length; f++) {
+        var file = p.files[f];
+        var label = (file.name || "Document").replace(/\.pdf$/i, "");
+        if (!label) label = file.name || "Document";
+        h += '<a class="ps-file-btn" href="' + psEsc(file.url) + '" target="_blank" rel="noopener">';
+        h += '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM14 3.5L18.5 8H14V3.5zM6 20V4h7v5h5v11H6z"/></svg>';
+        h += psEsc(label);
+        if (file.size) h += ' <span class="ps-file-size">(' + file.size + ' KB)</span>';
+        h += '</a>';
+      }
+      h += '</div></div>';
+    }
+
+    h += '</div>';
+    return h;
+  }
+
+  function psEsc(s) {
+    var d = document.createElement("div");
+    d.textContent = s || "";
+    return d.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>
