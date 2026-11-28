@@ -136,3 +136,9 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 
 /* Work entries: the small caps label keeps its label size (".entry p" above would enlarge it) */
 .entry p.label { font-size: .7rem; line-height: 1.6; }
+
+/* ola — life: the filled mark, a dash, and the same square in outline with the translation */
+.ola-pair { display: flex; align-items: center; gap: clamp(.8rem, 2.5vw, 1.6rem); }
+.ola-pair .ola-mark { width: clamp(6.5rem, 14vw, 11rem); font-size: clamp(1.8rem, 4vw, 3.2rem); flex: none; }
+.ola-mark.life { background: transparent; color: var(--oxide); box-shadow: inset 0 0 0 1px var(--oxide); }
+.ola-dash { width: clamp(1.2rem, 3vw, 2.2rem); height: 1px; background: var(--oxide); flex: none; }
