@@ -130,7 +130,7 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 .site-footer .wordmark.nolan .wm-name { padding-bottom: 0; border-bottom-color: transparent; }
 .site-footer .wordmark.nolan .wm-t { padding-bottom: .3em; }
 .site-footer .wordmark.nolan .wm-name::after {
-  content: ""; display: block; position: absolute; left: var(--gutter); right: -100vw; height: 1px; background: currentColor;
+  content: ""; display: block; position: absolute; left: var(--gutter); right: -100vw; height: 1px; background: var(--oxide);
 }
 @media (min-width: 900px) { .site-footer .foot-grid > ul { padding-top: 4.4rem; } }
 
