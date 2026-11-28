@@ -52,21 +52,14 @@ body { font-family: var(--serif); font-size: 1.125rem; line-height: 1.55; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--oxide); }
 .consent input { accent-color: var(--oxide); }
 
-/* Header: chalk bar with the wordmark; clear over a photograph until the page scrolls */
+/* Header: chalk bar with the wordmark; the same on every page and at every scroll position */
 .site-header {
   mix-blend-mode: normal; color: var(--fg); background: var(--bg); border-bottom: 1px solid var(--rule);
   padding-top: .8rem; padding-bottom: .8rem;
   transition: padding .4s var(--ease), background .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease);
 }
-.site-header.compact { padding-top: .55rem; padding-bottom: .55rem; }
-body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header:not(.compact) {
-  background: transparent; color: var(--chalk); border-bottom-color: transparent;
-}
-body:has(.hero) .site-header:not(.compact) .wm-name i, body:has(.project-hero) .site-header:not(.compact) .wm-name i { color: inherit; }
-.hero-shade, .project-hero .hero-shade {
-  background: linear-gradient(to bottom, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 24%),
-              linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.12) 42%, rgba(0,0,0,0) 70%);
-}
+.site-header.compact { padding-top: .8rem; padding-bottom: .8rem; }
+.hero-shade { background: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.12) 42%, rgba(0,0,0,0) 70%); }
 
 /* Wordmark: nolan with ola in oxide, a hairline, ARCHITECTURE set to the same width.
    Only the A has no crossbar (drawn as two strokes); every other letter is the complete letter. */
@@ -83,7 +76,6 @@ body:has(.hero) .site-header:not(.compact) .wm-name i, body:has(.project-hero) .
 .wordmark.nolan .wm-sub svg { display: block; height: .7em; width: .64em; overflow: hidden; align-self: baseline; }
 .wordmark.nolan .wm-sub svg polyline { fill: none; stroke: currentColor; stroke-width: 9; stroke-linejoin: miter; stroke-miterlimit: 10; }
 .site-header .wordmark.nolan { font-size: 1.2rem; }
-.site-header.compact .wordmark.nolan { font-size: .95rem; }
 .hero-meta p { font-size: 1.15rem; line-height: 1.45; }
 .site-header .wordmark.nolan { transition: font-size .4s var(--ease); }
 .wordmark.nolan.large { font-size: 1.5rem; }
@@ -109,5 +101,17 @@ body:has(.hero) .site-header:not(.compact) .wm-name i, body:has(.project-hero) .
 .site-header .wordmark.nolan .wm-name { padding-bottom: 0; border-bottom-color: transparent; }
 .site-header .wordmark.nolan .wm-t { padding-bottom: .16em; }
 .site-header .wordmark.nolan .wm-name::after {
-  content: ""; display: block; position: absolute; left: var(--gutter); right: var(--gutter-r); height: 1px; background: currentColor;
+  content: ""; display: block; position: absolute; left: var(--gutter); right: var(--gutter-r); height: 1px; background: var(--oxide);
 }
+
+/* The drawn name: x-height is 1em of the wordmark, strokes .08em */
+.wordmark.nolan .wm-t { margin: 0; line-height: 0; letter-spacing: 0; }
+.wordmark.nolan .wm-svg { display: block; height: 1.82em; width: 6.32em; overflow: visible; }
+.wordmark.nolan .wm-svg path, .wordmark.nolan .wm-svg circle { fill: none; stroke-width: 8; }
+.wordmark.nolan .wm-n { fill: currentColor; stroke: currentColor; }
+.wordmark.nolan .wm-n polygon, .wordmark.nolan .wm-ola polygon { stroke: none; }
+.wordmark.nolan .wm-ola { fill: var(--oxide); stroke: var(--oxide); }
+.wordmark.nolan .wm-name { font-size: 1em; }
+.wordmark.nolan .wm-name { padding-bottom: .3em; }
+.site-header .wordmark.nolan .wm-name { padding-bottom: 0; }
+.site-header .wordmark.nolan .wm-t { padding-bottom: .3em; }
