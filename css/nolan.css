@@ -114,7 +114,7 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 
 /* The drawn name: x-height is 1em of the wordmark, strokes .08em */
 .wordmark.nolan .wm-t { margin: 0; line-height: 0; letter-spacing: 0; }
-.wordmark.nolan .wm-svg { display: block; height: 1.82em; width: 6.32em; overflow: visible; }
+.wordmark.nolan .wm-svg { display: block; height: 1.74em; width: 6.48em; overflow: visible; }
 .wordmark.nolan .wm-svg path, .wordmark.nolan .wm-svg circle { fill: none; stroke-width: 8; }
 .wordmark.nolan .wm-n { fill: currentColor; stroke: currentColor; }
 .wordmark.nolan .wm-n polygon, .wordmark.nolan .wm-ola polygon { stroke: none; }
@@ -124,12 +124,13 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 .site-header .wordmark.nolan .wm-name { padding-bottom: 0; }
 .site-header .wordmark.nolan .wm-t { padding-bottom: .3em; }
 
-/* Footer: the hairline under the name runs on to the right edge, as in the header */
+/* Footer: the hairline under the name runs on off the right edge of the page, as in the header */
+.site-footer { overflow-x: clip; }
 .site-footer .foot-grid { position: relative; }
 .site-footer .wordmark.nolan .wm-name { padding-bottom: 0; border-bottom-color: transparent; }
 .site-footer .wordmark.nolan .wm-t { padding-bottom: .3em; }
 .site-footer .wordmark.nolan .wm-name::after {
-  content: ""; display: block; position: absolute; left: var(--gutter); right: var(--gutter-r, var(--gutter)); height: 1px; background: currentColor;
+  content: ""; display: block; position: absolute; left: var(--gutter); right: -100vw; height: 1px; background: currentColor;
 }
 @media (min-width: 900px) { .site-footer .foot-grid > ul { padding-top: 4.4rem; } }
 
