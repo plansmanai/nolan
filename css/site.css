@@ -129,7 +129,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .entries { display: grid; gap: 0; }
 .entry { padding-block: clamp(2.5rem, 8vh, 6rem); border-top: 1px solid var(--rule); }
 @media (min-width: 900px) { .entry { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; border-top: 0; } }
-.entry .thumb { aspect-ratio: 4/3; overflow: hidden; margin-bottom: 1.25rem; }
+.entry .thumb { display: block; aspect-ratio: 4/3; overflow: hidden; margin-bottom: 1.25rem; }
 .entry .thumb img { width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 900px) { .entry .thumb { display: none; } }
 .entry h3 { font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.1; margin: .5rem 0 .9rem; }

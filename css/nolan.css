@@ -132,3 +132,6 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
   content: ""; display: block; position: absolute; left: var(--gutter); right: var(--gutter-r, var(--gutter)); height: 1px; background: currentColor;
 }
 @media (min-width: 900px) { .site-footer .foot-grid > ul { padding-top: 4.4rem; } }
+
+/* Work entries: the small caps label keeps its label size (".entry p" above would enlarge it) */
+.entry p.label { font-size: .7rem; line-height: 1.6; }
