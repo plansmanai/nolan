@@ -1,24 +1,27 @@
 /* Plansman 2026 — header, menu, reveals, pinned hero crossfade, sticky work stage, band drift, filters, form. */
 (function () {
   document.documentElement.classList.add('js');
-  // Screen-height unit for the full-screen photos. Some phone browsers (Chrome on iPhone, opening a fresh tab) report
-  // 100svh as the whole screen, toolbars included, so the photo ran under the bottom bar and cut the headline off.
-  // --svh is the smaller of 1svh and the height actually visible; it only ever shrinks (or resets when the width
-  // changes, i.e. rotation), so the photo never jumps while the toolbars slide in and out during scrolling.
+  // Screen-height unit for the full-screen photos. Chrome on iPhone gives unreliable heights while a fresh tab is
+  // opening: 100svh can be the whole screen (photo runs under the bottom bar) and the window height can be briefly too
+  // short (photo stops short, as when the keyboard is still closing). So --svh is the smaller of 1svh and the window
+  // height, re-measured whenever the page sits at the very top (toolbars showing) and again for a few seconds after
+  // loading. Once the reader has scrolled it is left alone, so nothing jumps as the toolbars slide in and out.
   (function () {
     var root = document.documentElement, w = 0, h = 0;
     function set() {
       var vw = root.clientWidth, vh = window.innerHeight;
-      if (window.visualViewport && window.visualViewport.height) vh = Math.min(vh, Math.round(window.visualViewport.height));
       if (!vh) return;
-      if (vw !== w) { w = vw; h = vh; } else if (vh < h) { h = vh; } else return;
+      if (vw === w && (vh === h || window.scrollY > 10)) return;
+      w = vw; h = vh;
       root.style.setProperty('--svh', 'min(1svh, ' + (h / 100) + 'px)');
       if (window.ScrollTrigger && document.readyState === 'complete') window.ScrollTrigger.refresh();
     }
     set();
     window.addEventListener('resize', set);
     window.addEventListener('load', set);
-    setTimeout(set, 300);
+    window.addEventListener('pageshow', set);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', set);
+    [150, 400, 800, 1500, 2500, 4000].forEach(function (t) { setTimeout(set, t); });
   })();
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
