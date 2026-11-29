@@ -166,3 +166,13 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
   font-size: .85rem; letter-spacing: .14em; padding-left: .14em; }
 .ola-contact > ul, .menu-foot-lines { display: grid; gap: .35rem; align-content: center; }
 .menu-foot.ola-contact { display: flex; }
+
+/* the ola mark is always a true square: fixed width and height, never stretched by the lines beside it */
+.ola-contact { align-items: center; }
+.ola-contact > .ola-mark { width: 4.75rem; height: 4.75rem; aspect-ratio: auto; }
+.menu-foot.ola-contact > .ola-mark { width: 4.4rem; height: 4.4rem; }
+
+/* the drawn ola square fills its box exactly */
+.ola-mark.ola-drawn { background: none; padding: 0; display: block; }
+.ola-mark.ola-drawn .ola-svg { display: block; width: 100%; height: 100%; }
+.ola-pair .ola-mark.ola-drawn { height: auto; aspect-ratio: 1; }
