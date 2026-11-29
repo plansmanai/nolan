@@ -205,3 +205,9 @@ html.nl-leave .site-header .wordmark.nolan .wm-name::after, html.nl-leave .menu-
 .menu .ola-contact > .ola-link > .ola-mark { width: 4.4rem; height: 4.4rem; }
 .ola-contact > .ola-link:hover > .ola-mark { transform: scale(1.04); }
 #ola { scroll-margin-top: 5rem; }
+
+/* Our name (Lance's markup): ola above "to live", joined by a short upright dash; the words to the right, at every width */
+.story-grid { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1.4rem, 6vw, 8rem); }
+.ola-pair { flex-direction: column; gap: clamp(.5rem, 1.5vw, 1rem); }
+.ola-pair .ola-mark { width: clamp(5.25rem, 11vw, 9rem); font-size: clamp(1.15rem, 2.8vw, 2.4rem); }
+.ola-dash { width: 1px; height: clamp(1rem, 2.5vw, 1.8rem); }
