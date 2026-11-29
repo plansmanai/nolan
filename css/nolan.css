@@ -198,3 +198,10 @@ html.nl-leave .site-header .wordmark.nolan .wm-name::after, html.nl-leave .menu-
 @media (prefers-reduced-motion: reduce) {
   .site-header .wordmark.nolan .wm-name::after, .menu-top .wordmark.nolan .wm-name::after { animation: none; }
 }
+
+/* The ola squares beside the contact lines link to the story of the name on the Studio page */
+.ola-contact > .ola-link { flex: none; display: block; line-height: 0; }
+.ola-contact > .ola-link > .ola-mark { width: 4.75rem; height: 4.75rem; transition: transform .3s ease; }
+.menu .ola-contact > .ola-link > .ola-mark { width: 4.4rem; height: 4.4rem; }
+.ola-contact > .ola-link:hover > .ola-mark { transform: scale(1.04); }
+#ola { scroll-margin-top: 5rem; }
