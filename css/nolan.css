@@ -146,3 +146,6 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 /* Footer close: copyright, then the ola mark beside it */
 .site-footer .foot-end { margin-top: 2rem; display: flex; align-items: center; gap: 1rem; }
 .site-footer .foot-ola { width: 2.6rem; font-size: .8rem; letter-spacing: .14em; padding-left: .14em; }
+
+/* Phones: the first landing photo (Rue Valbonne) is cropped to show the entry and the edge of the garage, not the garage */
+@media (max-width: 899px) { .hero-stage .hero-img:first-child { object-position: 69% 50%; } }
