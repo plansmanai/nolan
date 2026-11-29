@@ -189,17 +189,12 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
   animation: nl-draw 1.2s cubic-bezier(.2,.7,.1,1) .15s both, nl-glint 8s ease-in-out 1.6s infinite;
 }
 
-/* Page transition: chalk panel with an oxide leading edge sweeps in from the left, and off to the right on arrival */
-.nt-wipe, html.nt-in body::before {
-  content: ""; position: fixed; inset: 0; z-index: 200; background: var(--chalk); pointer-events: none;
-  box-shadow: 2px 0 0 var(--oxide);
+/* Leaving for another page: the line runs off to the right (the next page draws it back in from the left) */
+@keyframes nl-leave { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+html.nl-leave .site-header .wordmark.nolan .wm-name::after, html.nl-leave .menu-top .wordmark.nolan .wm-name::after {
+  transform-origin: right center; animation: nl-leave .38s cubic-bezier(.6,0,.4,1) both;
 }
-.nt-wipe { transform: translateX(-101%); transition: transform .55s cubic-bezier(.7,0,.2,1); }
-.nt-wipe.go { transform: translateX(0); }
-@keyframes nt-out { from { transform: translateX(0); box-shadow: -2px 0 0 var(--oxide); } to { transform: translateX(101%); box-shadow: -2px 0 0 var(--oxide); } }
-html.nt-in body::before { animation: nt-out .7s cubic-bezier(.7,0,.2,1) .05s both; }
 
 @media (prefers-reduced-motion: reduce) {
   .site-header .wordmark.nolan .wm-name::after, .menu-top .wordmark.nolan .wm-name::after { animation: none; }
-  html.nt-in body::before { display: none; }
 }
