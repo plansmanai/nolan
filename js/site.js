@@ -1,6 +1,25 @@
 /* Plansman 2026 — header, menu, reveals, pinned hero crossfade, sticky work stage, band drift, filters, form. */
 (function () {
   document.documentElement.classList.add('js');
+  // Screen-height unit for the full-screen photos. Some phone browsers (Chrome on iPhone, opening a fresh tab) report
+  // 100svh as the whole screen, toolbars included, so the photo ran under the bottom bar and cut the headline off.
+  // --svh is the smaller of 1svh and the height actually visible; it only ever shrinks (or resets when the width
+  // changes, i.e. rotation), so the photo never jumps while the toolbars slide in and out during scrolling.
+  (function () {
+    var root = document.documentElement, w = 0, h = 0;
+    function set() {
+      var vw = root.clientWidth, vh = window.innerHeight;
+      if (window.visualViewport && window.visualViewport.height) vh = Math.min(vh, Math.round(window.visualViewport.height));
+      if (!vh) return;
+      if (vw !== w) { w = vw; h = vh; } else if (vh < h) { h = vh; } else return;
+      root.style.setProperty('--svh', 'min(1svh, ' + (h / 100) + 'px)');
+      if (window.ScrollTrigger && document.readyState === 'complete') window.ScrollTrigger.refresh();
+    }
+    set();
+    window.addEventListener('resize', set);
+    window.addEventListener('load', set);
+    setTimeout(set, 300);
+  })();
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
   if (hasGsap) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
