@@ -149,3 +149,12 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 
 /* Phones: the first landing photo (Rue Valbonne) is cropped to show the entry and the edge of the garage, not the garage */
 @media (max-width: 899px) { .hero-stage .hero-img:first-child { object-position: 69% 50%; } }
+
+/* Phone menu: the logo stays exactly as in the header (same size, same place, red line off the right edge) */
+.menu { padding-top: calc(.8rem + env(safe-area-inset-top, 0px)); }
+.menu-top .wordmark.nolan { font-size: 1.2rem; }
+.menu-top .wordmark.nolan .wm-name { padding-bottom: 0; border-bottom-color: transparent; }
+.menu-top .wordmark.nolan .wm-t { padding-bottom: .3em; }
+.menu-top .wordmark.nolan .wm-name::after {
+  content: ""; display: block; position: absolute; left: var(--gutter); right: 0; height: 1px; background: var(--oxide);
+}
