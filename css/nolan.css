@@ -177,3 +177,29 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 .ola-mark.ola-drawn .ola-svg { display: block; width: 100%; height: 100%; }
 .ola-pair .ola-mark.ola-drawn { height: auto; aspect-ratio: 1; }
 .ola-mark.life > span { display: block; text-align: center; line-height: 1.15; }
+
+/* The line under "nolan" draws itself in from the left when a page opens, then a soft light runs along it now and
+   then, left to right, leading the eye across the page */
+@keyframes nl-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes nl-glint { 0% { background-position: 100% 0; } 32%, 100% { background-position: 0% 0; } }
+.site-header .wordmark.nolan .wm-name::after, .menu-top .wordmark.nolan .wm-name::after {
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--oxide) 0 42%, #f0b4a4 50%, var(--oxide) 58% 100%);
+  background-size: 250% 100%; background-position: 100% 0;
+  animation: nl-draw 1.2s cubic-bezier(.2,.7,.1,1) .15s both, nl-glint 8s ease-in-out 1.6s infinite;
+}
+
+/* Page transition: chalk panel with an oxide leading edge sweeps in from the left, and off to the right on arrival */
+.nt-wipe, html.nt-in body::before {
+  content: ""; position: fixed; inset: 0; z-index: 200; background: var(--chalk); pointer-events: none;
+  box-shadow: 2px 0 0 var(--oxide);
+}
+.nt-wipe { transform: translateX(-101%); transition: transform .55s cubic-bezier(.7,0,.2,1); }
+.nt-wipe.go { transform: translateX(0); }
+@keyframes nt-out { from { transform: translateX(0); box-shadow: -2px 0 0 var(--oxide); } to { transform: translateX(101%); box-shadow: -2px 0 0 var(--oxide); } }
+html.nt-in body::before { animation: nt-out .7s cubic-bezier(.7,0,.2,1) .05s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .wordmark.nolan .wm-name::after, .menu-top .wordmark.nolan .wm-name::after { animation: none; }
+  html.nt-in body::before { display: none; }
+}
