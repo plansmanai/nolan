@@ -211,3 +211,8 @@ html.nl-leave .site-header .wordmark.nolan .wm-name::after, html.nl-leave .menu-
 .ola-pair { flex-direction: column; gap: clamp(.5rem, 1.5vw, 1rem); }
 .ola-pair .ola-mark { width: clamp(5.25rem, 11vw, 9rem); font-size: clamp(1.15rem, 2.8vw, 2.4rem); }
 .ola-dash { width: 1px; height: clamp(1rem, 2.5vw, 1.8rem); }
+
+/* Our name, second markup: the label sits top left above the boxes, no dash between them, words level with the top of ola */
+.story-grid { align-items: start; row-gap: 1.1rem; }
+.story-label { grid-column: 1 / -1; }
+.ola-pair { gap: clamp(.6rem, 1.6vw, 1rem); }
