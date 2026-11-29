@@ -159,3 +159,10 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
   content: ""; display: block; position: absolute; left: var(--gutter); right: 0; height: 1px; background: var(--oxide);
 }
 @media (min-width: 900px) { .hero-meta .hero-view { justify-self: end; } }
+
+/* ola to the left of the contact lines (footer and phone menu): a square as tall as the three lines, in the line's oxide */
+.ola-contact { display: flex; align-items: stretch; gap: 1rem; }
+.ola-contact > .ola-mark { width: auto; height: auto; aspect-ratio: 1; flex: none; background: var(--oxide); color: var(--chalk);
+  font-size: .85rem; letter-spacing: .14em; padding-left: .14em; }
+.ola-contact > ul, .menu-foot-lines { display: grid; gap: .35rem; align-content: center; }
+.menu-foot.ola-contact { display: flex; }
