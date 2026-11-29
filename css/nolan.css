@@ -176,3 +176,4 @@ body:has(.hero) .site-header:not(.compact), body:has(.project-hero) .site-header
 .ola-mark.ola-drawn { background: none; padding: 0; display: block; }
 .ola-mark.ola-drawn .ola-svg { display: block; width: 100%; height: 100%; }
 .ola-pair .ola-mark.ola-drawn { height: auto; aspect-ratio: 1; }
+.ola-mark.life > span { display: block; text-align: center; line-height: 1.15; }
