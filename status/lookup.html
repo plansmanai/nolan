@@ -119,27 +119,6 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
 .ps-file-btn:hover { background: #e0e8f0; }
 .ps-file-btn svg { width: 16px; height: 16px; fill: #2c5f8a; }
 .ps-file-size { font-weight: 400; color: #999; font-size: 11px; }
-/* the second level: four digits open the rest of a job */
-.ps-pin-row { display: flex; gap: 10px; align-items: stretch; }
-.ps-pin-row input {
-  width: 7.5em; padding: 10px 12px; font-size: 20px; letter-spacing: 0.3em; text-align: center;
-  border: 2px solid #ddd; border-radius: 8px; outline: none; font-family: inherit;
-}
-.ps-pin-row input:focus { border-color: #2c5f8a; }
-.ps-pin-row button {
-  padding: 10px 22px; font-size: 16px; font-weight: 600; background: #2c5f8a; color: #fff;
-  border: none; border-radius: 8px; cursor: pointer; font-family: inherit;
-}
-.ps-pin-row button:disabled { background: #999; cursor: not-allowed; }
-.ps-pin-hint { font-size: 14px; color: #777; margin-top: 8px; }
-.ps-pin-msg { font-size: 15px; color: #c0392b; margin-top: 6px; }
-.ps-pin-msg:empty { display: none; }
-.ps-how { font-weight: 700; }
-.ps-sent-files { display: block; font-size: 13px; font-weight: 400; color: #5b6b7a; margin-top: 2px; overflow-wrap: anywhere; }
-.ps-latest-msg { min-width: 0; overflow-wrap: anywhere; }
-.ps-row { font-size: 15px; color: #2c3e50; line-height: 1.5; margin: 6px 0; }
-.ps-link { color: #2c5f8a; font-weight: 600; white-space: nowrap; }
-.ps-for { font-size: 13px; color: #888; }
 .ps-ftr { text-align: center; font-size: 17px; color: #2c5f8a; margin-top: 28px; }
 </style>
 </head>
@@ -156,16 +135,12 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
 
 <script>
 (function() {
-  // P4's database (plansman.ai). The public key reaches two calls and no table (P4 db/070, db/106):
-  //   client_status_lookup  anyone, by street name or job number: number, address, phase, since when, and
-  //                         whether a phone on the job can open the rest (pin)
-  //   client_status_open    the rest of one job, with the last four digits of a phone number on it (Lance,
-  //                         2 Dec 2026: "a simple pin to access the 2nd level"): the date, each phase and when,
-  //                         the city's record, and what the office sent that person. P4 counts wrong tries.
-  // Never a note of the office's own. The digits are typed, sent once and kept nowhere (not in the address).
+  // P4's database (plansman.ai). The public key only reaches client_status_lookup (P4 db/070, db/107), by street
+  // name or job number: number, address, phase, when the job entered it, and the last three lines the team wrote
+  // FOR clients (Lance, 2 Dec 2026: "Just have Jake write a client facing summary like he was before"). Never a
+  // note of the office's own, and no files.
   var SB_URL = "https://pinqkmfhartdpolgdnvj.supabase.co/rest/v1";
   var SB_KEY = "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV";
-  var JOBS = {};   // what the last search found, by job number, so one job can be drawn again when it is opened
 
   var DISPLAY = ["In Design","Client Review","Const. Docs.","Submitted","Backcheck","Resubmitted","Approved","Construction","Revision","Complete"];
   var TIPS = [
@@ -233,18 +208,15 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
         return;
       }
       var h = "";
-      JOBS = {};
       for (var i = 0; i < data.length; i++) {
-        var job = {
+        h += psCard({
           proj_no: data[i].proj_no || "",
           address: data[i].address || "",
           status: (data[i].phase || "").trim(),
           phase_date: fmtDate(data[i].phase_since),
-          pin: !!data[i].pin, open: null,
-          due_date: "", notes: "", updates: [], files: []
-        };
-        JOBS[job.proj_no] = job;
-        h += psCard(job);
+          due_date: "", notes: "", files: [],
+          updates: (data[i].updates || []).map(function(u) { return { message: u.line, created_at: u.on }; })
+        });
       }
       el.innerHTML = h;
     })
@@ -270,53 +242,6 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
     "Revision":      ["Revisions take about 2-3 days, estimate would be", true]
   };
 
-  // The second level: the last four digits of a phone number on the job open the rest of it.
-  var CALL = 'call <a href="tel:+18088004808" style="color:inherit">808.800.4808</a> or email <a href="mailto:projects@nolanarchitect.com" style="color:inherit">projects@nolanarchitect.com</a>';
-  document.getElementById("ps-results").addEventListener("submit", function(e) {
-    var form = e.target;
-    if (!form || !form.classList || !form.classList.contains("ps-pin")) return;
-    e.preventDefault();
-    var no = form.getAttribute("data-no");
-    var box = form.querySelector("input"), btn = form.querySelector("button"), msg = form.querySelector(".ps-pin-msg");
-    var pin = (box.value || "").replace(/\D/g, "");
-    if (pin.length !== 4) { msg.innerHTML = "Enter the last 4 digits of your phone number."; box.focus(); return; }
-    btn.disabled = true; btn.textContent = "Opening..."; msg.innerHTML = "";
-    fetch(SB_URL + "/rpc/client_status_open", {
-      method: "POST",
-      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_proj_no: no, p_pin: pin })
-    })
-    .then(function(resp) {
-      if (!resp.ok) throw new Error("Open failed (HTTP " + resp.status + ")");
-      return resp.json();
-    })
-    .then(function(d) {
-      if (d && d.ok && JOBS[no]) {
-        JOBS[no].open = d;
-        JOBS[no].due_date = d.due || "";
-        JOBS[no].updates = d.updates || [];
-        JOBS[no].files = d.files || [];
-        var card = form.closest(".ps-card"), tmp = document.createElement("div");
-        tmp.innerHTML = psCard(JOBS[no]);
-        card.parentNode.replaceChild(tmp.firstChild, card);
-        return;
-      }
-      btn.disabled = false; btn.textContent = "Open";
-      if (d && d.why === "wrong" && d.left > 0) {
-        msg.innerHTML = "That number is not on this project. " + d.left + (d.left === 1 ? " try" : " tries") + " left.";
-        box.value = ""; box.focus();
-      } else {
-        btn.disabled = true; box.disabled = true;
-        msg.innerHTML = "Too many tries for now. Please " + CALL + ".";
-      }
-    })
-    .catch(function(err) {
-      btn.disabled = false; btn.textContent = "Open";
-      msg.innerHTML = "We could not open it just now. Please try again, or " + CALL + ".";
-      console.error("Open error:", err);
-    });
-  });
-
   function fmtDate(s) {
     s = (s || "").toString();
     if (!s) return "";
@@ -337,7 +262,7 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
     if (p.status === "Approved" || p.status === "Construction") { bc = "#27763a"; bg = "#e8f8e8"; }
     if (p.status === "Client Review" || p.status === "Backcheck") { bc = "#b86e00"; bg = "#fff3e0"; }
 
-    var h = '<div class="ps-card" data-no="' + psEsc(p.proj_no) + '">';
+    var h = '<div class="ps-card">';
     h += '<div class="ps-addr">' + (p.proj_no ? '(' + psEsc(p.proj_no) + ') ' : '') + psEsc(p.address) + '</div>';
 
     // \u2500\u2500 PHASE section: label, badge + date on one line, meaning below,
@@ -414,56 +339,6 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
         h += '</a>';
       }
       h += '</div></div>';
-    }
-
-    if (p.open) {
-      var o = p.open, any = feed.length || (p.files && p.files.length);
-      // What the office sent to the person whose number opened it, newest first
-      if (o.sent && o.sent.length) {
-        any = true;
-        h += '<div class="ps-sec ps-sec-div"><div class="ps-sec-label">Sent to you:</div>';
-        for (var s = 0; s < o.sent.length && s < 8; s++) {
-          var it = o.sent[s], what = it.how === "sms" ? "Text" : "Email";
-          var said = it.how === "sms" ? (it.text || "") : (it.subject || "(no subject)");
-          h += '<div class="ps-latest-item"><span class="ps-latest-date">' + psEsc(fmtDate(it.at)) + '</span>';
-          h += '<span class="ps-latest-msg"><span class="ps-how">' + what + ':</span> ' + psEsc(said);
-          if (it.files && it.files.length) h += '<span class="ps-sent-files">Attached: ' + psEsc(it.files.join(", ")) + '</span>';
-          h += '</span></div>';
-        }
-        h += '</div>';
-      }
-      // The city's own record of the permit
-      if (o.city && o.city.length) {
-        any = true;
-        h += '<div class="ps-sec ps-sec-div"><div class="ps-sec-label">City record:</div>';
-        for (var c = 0; c < o.city.length; c++) {
-          var rec = o.city[c];
-          h += '<div class="ps-row"><strong>' + psEsc(rec.city || "City") + '</strong> record ' + psEsc(rec.record);
-          if (rec.submitted) h += ', submitted ' + psEsc(fmtDate(rec.submitted));
-          if (rec.url) h += ' <a class="ps-link" href="' + psEsc(rec.url) + '" target="_blank" rel="noopener">City\'s permit page</a>';
-          h += '</div>';
-        }
-        h += '</div>';
-      }
-      // Each phase the project entered, and when
-      if (o.history && o.history.length) {
-        any = true;
-        h += '<div class="ps-sec ps-sec-div"><div class="ps-sec-label">Progress so far:</div>';
-        for (var k = 0; k < o.history.length; k++) {
-          h += '<div class="ps-row"><span class="ps-latest-date">' + psEsc(fmtDate(o.history[k].at)) + '</span> ' +
-               psEsc(DISPLAY[phaseToIdx(o.history[k].phase)] || o.history[k].phase) + '</div>';
-        }
-        h += '</div>';
-      }
-      h += '<div class="ps-sec ps-sec-div ps-for">' + (any ? '' : 'Nothing more to show on this project yet. ') +
-           (o["for"] && o["for"].length ? 'Shown for ' + psEsc(o["for"].join(", ")) + '.' : '') + '</div>';
-    } else if (p.pin) {
-      h += '<form class="ps-pin ps-sec ps-sec-div" data-no="' + psEsc(p.proj_no) + '">';
-      h += '<label class="ps-sec-label" for="ps-pin-' + psEsc(p.proj_no) + '">More on this project:</label>';
-      h += '<div class="ps-pin-row"><input id="ps-pin-' + psEsc(p.proj_no) + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-describedby="ps-pin-hint-' + psEsc(p.proj_no) + '">';
-      h += '<button type="submit">Open</button></div>';
-      h += '<div class="ps-pin-hint" id="ps-pin-hint-' + psEsc(p.proj_no) + '">Enter the last 4 digits of your phone number.</div>';
-      h += '<div class="ps-pin-msg" aria-live="polite"></div></form>';
     }
 
     h += '</div>';
