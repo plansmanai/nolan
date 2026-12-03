@@ -136,7 +136,7 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
 <script>
 (function() {
   // P4's database (plansman.ai). The public key only reaches client_status_lookup (P4 db/070, db/107), by street
-  // name or job number: number, address, phase, when the job entered it, and the last three lines the team wrote
+  // name or job number: number, address, phase, when the job entered it, its date, and the last three lines the team wrote
   // FOR clients (Lance, 2 Dec 2026: "Just have Jake write a client facing summary like he was before"). Never a
   // note of the office's own, and no files.
   var SB_URL = "https://pinqkmfhartdpolgdnvj.supabase.co/rest/v1";
@@ -214,7 +214,7 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; color: #2c3e50; backgro
           address: data[i].address || "",
           status: (data[i].phase || "").trim(),
           phase_date: fmtDate(data[i].phase_since),
-          due_date: "", notes: "", files: [],
+          due_date: data[i].due || "", notes: "", files: [],
           updates: (data[i].updates || []).map(function(u) { return { message: u.line, created_at: u.on }; })
         });
       }
